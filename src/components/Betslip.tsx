@@ -60,7 +60,7 @@ export default function Betslip({ legs, onClearBets }: BetslipProps) {
 
       toast({
         title: "Success!",
-        description: `Bet placed! New balance: $${result.new_balance}`,
+        description: `Bet placed! New balance: $${result?.new_balance || 0}`,
       });
 
       onClearBets();

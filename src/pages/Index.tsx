@@ -107,7 +107,7 @@ const Index = () => {
         .limit(20);
 
       if (error) throw error;
-      setGames(gamesData || []);
+      setGames((gamesData as any) || []);
     } catch (error) {
       console.error('Error fetching games:', error);
     } finally {
