@@ -56,7 +56,12 @@ export default function Betslip({ legs, onClearBets }: BetslipProps) {
 
       if (error) throw error;
 
-      const result = data as { new_balance: number };
+      const result = data as { 
+        bet_id: string; 
+        new_balance: number; 
+        combined_odds: number; 
+        potential_payout: number; 
+      };
 
       toast({
         title: "Success!",

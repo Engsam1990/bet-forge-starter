@@ -107,7 +107,14 @@ const Index = () => {
         .limit(20);
 
       if (error) throw error;
-      setGames(gamesData || []);
+      if (!gamesData) {
+        setGames([]);
+        return;
+      }
+
+      // Type assertion to match our interface
+      const typedGames = gamesData as any[];
+      setGames(typedGames);
     } catch (error) {
       console.error('Error fetching games:', error);
     } finally {
