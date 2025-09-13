@@ -5,6 +5,9 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import Betslip from "../components/Betslip";
 import ParlayCalc from "../components/ParlayCalc";
+import AuthForm from "../components/AuthForm";
+import UserProfile from "../components/UserProfile";
+import BetHistory from "../components/BetHistory";
 import { Link } from "react-router-dom";
 
 interface BetLeg {
@@ -42,8 +45,19 @@ const Index = () => {
   const [games, setGames] = useState<Game[]>([]);
   const [selectedLegs, setSelectedLegs] = useState<BetLeg[]>([]);
   const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<any>(null);
+  const [showBetHistory, setShowBetHistory] = useState(false);
 
   useEffect(() => {
+    // Check for authenticated user
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? null);
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+
     fetchGames();
     
     // Set up realtime subscriptions
@@ -77,6 +91,7 @@ const Index = () => {
 
     return () => {
       supabase.removeChannel(channel);
+      subscription.unsubscribe();
     };
   }, []);
 
@@ -140,6 +155,20 @@ const Index = () => {
   const isSelected = (outcomeId: string) => {
     return selectedLegs.some(leg => leg.outcomeId === outcomeId);
   };
+
+  const handleAuthSuccess = () => {
+    // Auth state will be updated via the auth listener
+  };
+
+  const handleSignOut = () => {
+    setUser(null);
+    setSelectedLegs([]);
+    setShowBetHistory(false);
+  };
+
+  if (!user) {
+    return <AuthForm onAuthSuccess={handleAuthSuccess} />;
+  }
 
   if (loading) {
     return (
@@ -227,7 +256,19 @@ const Index = () => {
         </main>
 
         <aside className="w-80 space-y-4">
-          <Betslip legs={selectedLegs} onClearBets={clearBets} />
+          {showBetHistory ? (
+            <BetHistory 
+              userId={user.id} 
+              onBack={() => setShowBetHistory(false)} 
+            />
+          ) : (
+            <UserProfile 
+              userId={user.id} 
+              onSignOut={handleSignOut}
+              onShowBetHistory={() => setShowBetHistory(true)}
+            />
+          )}
+          <Betslip legs={selectedLegs} onClearBets={clearBets} userId={user.id} />
           <ParlayCalc legs={selectedLegs} />
         </aside>
       </div>

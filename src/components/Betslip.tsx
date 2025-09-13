@@ -16,9 +16,10 @@ interface BetLeg {
 interface BetslipProps {
   legs: BetLeg[];
   onClearBets: () => void;
+  userId?: string;
 }
 
-export default function Betslip({ legs, onClearBets }: BetslipProps) {
+export default function Betslip({ legs, onClearBets, userId }: BetslipProps) {
   const [stake, setStake] = useState('10');
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
@@ -45,11 +46,20 @@ export default function Betslip({ legs, onClearBets }: BetslipProps) {
       return;
     }
 
+    if (!userId) {
+      toast({
+        title: "Error",
+        description: "Please sign in to place bets",
+        variant: "destructive"
+      });
+      return;
+    }
+
     setLoading(true);
 
     try {
       const { data, error } = await supabase.rpc('place_bet', {
-        user_id_param: '11111111-1111-1111-1111-111111111111', // Demo user
+        user_id_param: userId,
         stake_param: parseFloat(stake),
         legs: legs.map(leg => ({ outcome_id: leg.outcomeId, odd: leg.odd }))
       });
