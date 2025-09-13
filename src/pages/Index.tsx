@@ -19,7 +19,6 @@ interface Outcome {
   id: string;
   label: string;
   odd: number;
-  market_id: string;
 }
 
 interface Market {
