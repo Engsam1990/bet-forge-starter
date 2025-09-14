@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      bet_legs: {
+        Row: {
+          bet_id: string
+          created_at: string
+          game_info: string
+          id: string
+          market_label: string
+          odd: number
+          outcome_id: string
+          outcome_label: string
+        }
+        Insert: {
+          bet_id: string
+          created_at?: string
+          game_info: string
+          id?: string
+          market_label: string
+          odd: number
+          outcome_id: string
+          outcome_label: string
+        }
+        Update: {
+          bet_id?: string
+          created_at?: string
+          game_info?: string
+          id?: string
+          market_label?: string
+          odd?: number
+          outcome_id?: string
+          outcome_label?: string
+        }
+        Relationships: []
+      }
       bets: {
         Row: {
           created_at: string
@@ -82,6 +115,33 @@ export type Database = {
           provider_id?: string | null
           sport?: string
           starts_at?: string
+        }
+        Relationships: []
+      }
+      idempotency_keys: {
+        Row: {
+          bet_id: string | null
+          created_at: string
+          expires_at: string
+          id: string
+          key: string
+          user_id: string
+        }
+        Insert: {
+          bet_id?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          key: string
+          user_id: string
+        }
+        Update: {
+          bet_id?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          key?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -181,8 +241,21 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cleanup_expired_idempotency_keys: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       place_bet: {
         Args: { legs: Json; stake_param: number; user_id_param: string }
+        Returns: Json
+      }
+      place_bet_v2: {
+        Args: {
+          idempotency_key?: string
+          legs: Json
+          stake_param: number
+          user_id_param: string
+        }
         Returns: Json
       }
     }

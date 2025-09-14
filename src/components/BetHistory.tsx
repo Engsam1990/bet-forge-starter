@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, Calendar, DollarSign } from "lucide-react";
+import { ArrowLeft, Calendar, DollarSign, ChevronDown, ChevronRight } from "lucide-react";
+import BetLegsList from "./BetLegsList";
 
 interface BetHistoryProps {
   userId: string;
@@ -23,7 +25,20 @@ interface Bet {
 export default function BetHistory({ userId, onBack }: BetHistoryProps) {
   const [bets, setBets] = useState<Bet[]>([]);
   const [loading, setLoading] = useState(true);
+  const [expandedBets, setExpandedBets] = useState<Set<string>>(new Set());
   const { toast } = useToast();
+
+  const toggleBetExpansion = (betId: string) => {
+    setExpandedBets(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(betId)) {
+        newSet.delete(betId);
+      } else {
+        newSet.add(betId);
+      }
+      return newSet;
+    });
+  };
 
   useEffect(() => {
     fetchBetHistory();
@@ -92,34 +107,56 @@ export default function BetHistory({ userId, onBack }: BetHistoryProps) {
         ) : (
           <div className="space-y-3 max-h-96 overflow-y-auto">
             {bets.map((bet) => (
-              <div key={bet.id} className="p-3 border rounded-lg space-y-2">
-                <div className="flex justify-between items-start">
-                  <Badge variant={getStatusColor(bet.status)}>
-                    {bet.status.toUpperCase()}
-                  </Badge>
-                  <div className="text-xs text-muted-foreground flex items-center gap-1">
-                    <Calendar size={12} />
-                    {new Date(bet.created_at).toLocaleDateString()}
+              <Collapsible key={bet.id}>
+                <div className="p-3 border rounded-lg space-y-2">
+                  <div className="flex justify-between items-start">
+                    <Badge variant={getStatusColor(bet.status)}>
+                      {bet.status.toUpperCase()}
+                    </Badge>
+                    <div className="text-xs text-muted-foreground flex items-center gap-1">
+                      <Calendar size={12} />
+                      {new Date(bet.created_at).toLocaleDateString()}
+                    </div>
                   </div>
+                  
+                  <div className="space-y-1 text-sm">
+                    <div className="flex justify-between">
+                      <span>Stake:</span>
+                      <span className="font-medium">${bet.stake.toFixed(2)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Odds:</span>
+                      <span className="font-medium">{bet.odds.toFixed(2)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Potential:</span>
+                      <span className="font-medium text-green-600">
+                        ${bet.potential_payout.toFixed(2)}
+                      </span>
+                    </div>
+                  </div>
+
+                  <CollapsibleTrigger asChild>
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      className="w-full text-xs"
+                      onClick={() => toggleBetExpansion(bet.id)}
+                    >
+                      <span>View Details</span>
+                      {expandedBets.has(bet.id) ? (
+                        <ChevronDown className="h-3 w-3 ml-1" />
+                      ) : (
+                        <ChevronRight className="h-3 w-3 ml-1" />
+                      )}
+                    </Button>
+                  </CollapsibleTrigger>
+
+                  <CollapsibleContent className="pt-2">
+                    <BetLegsList betId={bet.id} />
+                  </CollapsibleContent>
                 </div>
-                
-                <div className="space-y-1 text-sm">
-                  <div className="flex justify-between">
-                    <span>Stake:</span>
-                    <span className="font-medium">${bet.stake.toFixed(2)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Odds:</span>
-                    <span className="font-medium">{bet.odds.toFixed(2)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Potential:</span>
-                    <span className="font-medium text-green-600">
-                      ${bet.potential_payout.toFixed(2)}
-                    </span>
-                  </div>
-                </div>
-              </div>
+              </Collapsible>
             ))}
           </div>
         )}

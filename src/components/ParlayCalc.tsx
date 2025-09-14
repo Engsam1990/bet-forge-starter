@@ -1,5 +1,6 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 
 interface BetLeg {
   outcomeId: string;
@@ -15,34 +16,67 @@ interface ParlayCalcProps {
 
 export default function ParlayCalc({ legs }: ParlayCalcProps) {
   const combinedOdds = legs.reduce((acc, leg) => acc * leg.odd, 1);
-  const returnFor100 = combinedOdds * 100;
+  
+  // Common stake amounts for quick calculation
+  const stakes = [10, 25, 50, 100];
+
+  if (legs.length === 0) {
+    return (
+      <Card className="w-80">
+        <CardHeader>
+          <CardTitle>Parlay Calculator</CardTitle>
+        </CardHeader>
+        <CardContent className="text-center py-6">
+          <div className="text-muted-foreground">
+            Add selections to see potential payouts
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
-    <Card className="w-80 mt-4">
+    <Card className="w-80">
       <CardHeader>
-        <CardTitle>Parlay Calculator</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          Parlay Calculator
+          <Badge variant="outline" className="text-xs">
+            {legs.length} legs
+          </Badge>
+        </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-3">
-        <div className="flex justify-between">
-          <span>Legs:</span>
-          <span className="font-medium">{legs.length}</span>
+      <CardContent className="space-y-4">
+        <div className="grid grid-cols-2 gap-3 text-sm">
+          <div className="flex justify-between">
+            <span>Legs:</span>
+            <span className="font-medium">{legs.length}</span>
+          </div>
+          
+          <div className="flex justify-between">
+            <span>Combined odds:</span>
+            <span className="font-medium">{combinedOdds.toFixed(3)}</span>
+          </div>
         </div>
         
-        <div className="flex justify-between">
-          <span>Combined odds:</span>
-          <span className="font-medium">{combinedOdds.toFixed(6)}</span>
-        </div>
-        
-        <div className="p-2 bg-muted rounded">
-          <div className="text-sm text-muted-foreground">Potential return for $100:</div>
-          <div className="text-lg font-bold text-primary">
-            ${returnFor100.toFixed(2)}
+        <div className="space-y-2">
+          <h4 className="text-sm font-medium text-muted-foreground">Quick Payouts</h4>
+          <div className="grid grid-cols-2 gap-2">
+            {stakes.map((stake) => {
+              const payout = combinedOdds * stake;
+              return (
+                <div key={stake} className="p-2 bg-muted/50 rounded text-xs">
+                  <div className="font-medium">${stake}</div>
+                  <div className="text-primary font-bold">${payout.toFixed(2)}</div>
+                </div>
+              );
+            })}
           </div>
         </div>
 
-        {legs.length > 0 && (
-          <div className="text-xs text-muted-foreground">
-            <p>Parlay bets require all selections to win for the bet to pay out.</p>
+        {legs.length > 1 && (
+          <div className="p-2 bg-muted rounded text-xs text-muted-foreground">
+            <div className="font-medium mb-1">Parlay Strategy:</div>
+            <div>Higher risk, higher reward. All selections must win.</div>
           </div>
         )}
       </CardContent>

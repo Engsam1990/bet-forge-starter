@@ -152,6 +152,10 @@ const Index = () => {
     setSelectedLegs([]);
   };
 
+  const removeLeg = (outcomeId: string) => {
+    setSelectedLegs(selectedLegs.filter(leg => leg.outcomeId !== outcomeId));
+  };
+
   const isSelected = (outcomeId: string) => {
     return selectedLegs.some(leg => leg.outcomeId === outcomeId);
   };
@@ -268,7 +272,7 @@ const Index = () => {
               onShowBetHistory={() => setShowBetHistory(true)}
             />
           )}
-          <Betslip legs={selectedLegs} onClearBets={clearBets} userId={user.id} />
+          <Betslip legs={selectedLegs} onClearBets={clearBets} onRemoveLeg={removeLeg} userId={user.id} />
           <ParlayCalc legs={selectedLegs} />
         </aside>
       </div>
