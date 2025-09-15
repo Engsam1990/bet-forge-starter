@@ -258,6 +258,18 @@ export type Database = {
         }
         Returns: Json
       }
+      settle_bet: {
+        Args: {
+          bet_id_param: string
+          idempotency_key?: string
+          is_win: boolean
+        }
+        Returns: Json
+      }
+      update_outcome_odds: {
+        Args: { new_odd: number; outcome_id_param: string }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never

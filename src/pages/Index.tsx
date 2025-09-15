@@ -8,6 +8,7 @@ import ParlayCalc from "../components/ParlayCalc";
 import AuthForm from "../components/AuthForm";
 import UserProfile from "../components/UserProfile";
 import BetHistory from "../components/BetHistory";
+import OddsDisplay from "../components/OddsDisplay";
 import { Link } from "react-router-dom";
 
 interface BetLeg {
@@ -243,7 +244,11 @@ const Index = () => {
                                 >
                                   <div className="text-center">
                                     <div className="text-xs">{outcome.label}</div>
-                                    <div className="font-bold">{outcome.odd.toFixed(2)}</div>
+                                    <OddsDisplay 
+                                      initialOdd={outcome.odd} 
+                                      outcomeId={outcome.id}
+                                      className="text-xs"
+                                    />
                                   </div>
                                 </Button>
                               ))}
