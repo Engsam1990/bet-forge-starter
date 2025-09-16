@@ -8,6 +8,7 @@ import ParlayCalc from "../components/ParlayCalc";
 import AuthForm from "../components/AuthForm";
 import UserProfile from "../components/UserProfile";
 import BetHistory from "../components/BetHistory";
+import AnonymousUserProfile from "../components/AnonymousUserProfile";
 import OddsDisplay from "../components/OddsDisplay";
 import { Link } from "react-router-dom";
 
@@ -195,9 +196,7 @@ const Index = () => {
     setShowBetHistory(false);
   };
 
-  if (!user) {
-    return <AuthForm onAuthSuccess={handleAuthSuccess} />;
-  }
+  // Allow anonymous browsing - authentication only required for betting
 
   if (loading) {
     return (
@@ -298,19 +297,23 @@ const Index = () => {
         </main>
 
         <aside className="w-80 space-y-4">
-          {showBetHistory ? (
-            <BetHistory 
-              userId={user.id} 
-              onBack={() => setShowBetHistory(false)} 
-            />
+          {user ? (
+            showBetHistory ? (
+              <BetHistory 
+                userId={user.id} 
+                onBack={() => setShowBetHistory(false)} 
+              />
+            ) : (
+              <UserProfile 
+                userId={user.id} 
+                onSignOut={handleSignOut}
+                onShowBetHistory={() => setShowBetHistory(true)}
+              />
+            )
           ) : (
-            <UserProfile 
-              userId={user.id} 
-              onSignOut={handleSignOut}
-              onShowBetHistory={() => setShowBetHistory(true)}
-            />
+            <AnonymousUserProfile onAuthSuccess={handleAuthSuccess} />
           )}
-          <Betslip legs={selectedLegs} onClearBets={clearBets} onRemoveLeg={removeLeg} userId={user.id} />
+          <Betslip legs={selectedLegs} onClearBets={clearBets} onRemoveLeg={removeLeg} userId={user?.id} />
           <ParlayCalc legs={selectedLegs} />
         </aside>
       </div>

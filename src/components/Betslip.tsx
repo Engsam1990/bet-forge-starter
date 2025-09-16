@@ -41,8 +41,8 @@ export default function Betslip({ legs, onClearBets, onRemoveLeg, userId }: Bets
   const placeBet = async () => {
     if (!userId) {
       toast({
-        title: "Authentication Required",
-        description: "Please log in to place bets.",
+        title: "Login Required",
+        description: "Please login to place your bet. Your selections will be saved.",
         variant: "destructive",
       });
       return;
