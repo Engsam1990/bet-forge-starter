@@ -59,7 +59,7 @@ const Index = () => {
       setUser(session?.user ?? null);
     });
 
-    fetchGames();
+    initializeSportsData();
     
     // Set up realtime subscriptions
     const channel = supabase
@@ -95,6 +95,30 @@ const Index = () => {
       subscription.unsubscribe();
     };
   }, []);
+
+  const initializeSportsData = async () => {
+    // First try to fetch existing games
+    await fetchGames();
+    
+    // If no games found, fetch fresh data from API
+    const { data: existingGames } = await supabase
+      .from('games')
+      .select('id')
+      .gte('starts_at', new Date().toISOString())
+      .limit(1);
+
+    if (!existingGames || existingGames.length === 0) {
+      console.log('No recent games found, fetching fresh data...');
+      try {
+        await supabase.functions.invoke('fetch-sports-data');
+        // Fetch games again after API call
+        setTimeout(() => fetchGames(), 2000);
+      } catch (error) {
+        console.error('Error fetching fresh sports data:', error);
+        setLoading(false);
+      }
+    }
+  };
 
   const fetchGames = async () => {
     try {
@@ -187,10 +211,19 @@ const Index = () => {
     <div className="min-h-screen bg-background">
       <header className="border-b bg-card">
         <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-          <h1 className="text-2xl font-bold">Betting Platform</h1>
-          <Link to="/admin">
-            <Button variant="outline">Admin Panel</Button>
-          </Link>
+          <h1 className="text-2xl font-bold">Live Sports Betting</h1>
+          <div className="flex gap-2">
+            <Button 
+              onClick={() => supabase.functions.invoke('fetch-sports-data').then(() => setTimeout(fetchGames, 2000))}
+              variant="outline"
+              size="sm"
+            >
+              🔄 Refresh Data
+            </Button>
+            <Link to="/admin">
+              <Button variant="outline" size="sm">Admin Panel</Button>
+            </Link>
+          </div>
         </div>
       </header>
 

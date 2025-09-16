@@ -1,1 +1,4 @@
 project_id = "jeoosiivuwouporxtspo"
+
+[functions.fetch-sports-data]
+verify_jwt = false
