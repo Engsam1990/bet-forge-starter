@@ -52,73 +52,65 @@ export default function GameFilters({
   const selectedSportData = SPORTS_OPTIONS.find(s => s.value === selectedSport);
 
   return (
-    <div className="bg-card border-b sticky top-0 z-10">
-      <div className="container mx-auto px-4 py-4">
-        <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-          <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
-            <div className="flex items-center gap-2">
-              <Filter size={18} />
-              <span className="font-medium">Filters:</span>
-            </div>
-            
-            <div className="flex flex-wrap gap-3">
-              <Select value={selectedSport} onValueChange={onSportChange}>
-                <SelectTrigger className="w-[180px]">
-                  <SelectValue>
+    <div className="bg-card border-b">
+      <div className="container mx-auto px-6 py-3">
+        <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
+          {/* Filters */}
+          <div className="flex flex-wrap gap-2 items-center">
+            <Select value={selectedSport} onValueChange={onSportChange}>
+              <SelectTrigger className="w-[160px] h-9">
+                <SelectValue>
+                  <div className="flex items-center gap-2">
+                    <span className="text-base">{selectedSportData?.icon}</span>
+                    <span className="text-sm">{selectedSportData?.label}</span>
+                  </div>
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {SPORTS_OPTIONS.map((sport) => (
+                  <SelectItem key={sport.value} value={sport.value}>
                     <div className="flex items-center gap-2">
-                      <span>{selectedSportData?.icon}</span>
-                      <span>{selectedSportData?.label}</span>
+                      <span>{sport.icon}</span>
+                      <span>{sport.label}</span>
                     </div>
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {SPORTS_OPTIONS.map((sport) => (
-                    <SelectItem key={sport.value} value={sport.value}>
-                      <div className="flex items-center gap-2">
-                        <span>{sport.icon}</span>
-                        <span>{sport.label}</span>
-                      </div>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
 
-              <Select value={selectedDate} onValueChange={onDateChange}>
-                <SelectTrigger className="w-[150px]">
-                  <SelectValue>
-                    <div className="flex items-center gap-2">
-                      <Calendar size={16} />
-                      <span>{dateOptions.find(d => d.value === selectedDate)?.label}</span>
-                    </div>
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {dateOptions.map((date) => (
-                    <SelectItem key={date.value} value={date.value}>
-                      {date.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
+            <Select value={selectedDate} onValueChange={onDateChange}>
+              <SelectTrigger className="w-[140px] h-9">
+                <SelectValue>
+                  <div className="flex items-center gap-2">
+                    <Calendar size={14} />
+                    <span className="text-sm">{dateOptions.find(d => d.value === selectedDate)?.label}</span>
+                  </div>
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {dateOptions.map((date) => (
+                  <SelectItem key={date.value} value={date.value}>
+                    {date.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
 
-          <div className="flex items-center gap-3">
-            <Badge variant="secondary" className="text-sm">
-              {gamesCount} games
+            <Badge variant="secondary" className="h-9 px-3">
+              {gamesCount}
             </Badge>
-            
-            <Button 
-              onClick={onRefresh}
-              variant="outline"
-              size="sm"
-              disabled={isLoading}
-              className="flex items-center gap-2"
-            >
-              <RefreshCw size={16} className={isLoading ? "animate-spin" : ""} />
-              Refresh
-            </Button>
           </div>
+
+          {/* Refresh Button */}
+          <Button 
+            onClick={onRefresh}
+            variant="outline"
+            size="sm"
+            disabled={isLoading}
+            className="h-9"
+          >
+            <RefreshCw size={14} className={isLoading ? "animate-spin" : ""} />
+          </Button>
         </div>
       </div>
     </div>

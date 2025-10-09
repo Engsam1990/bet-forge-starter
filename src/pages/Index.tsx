@@ -250,30 +250,28 @@ export default function Index() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
-      <header className="border-b bg-card/80 backdrop-blur-sm shadow-card sticky top-0 z-50">
-        <div className="container mx-auto px-4 py-4 flex justify-between items-center">
+    <div className="min-h-screen bg-background">
+      {/* Clean Header */}
+      <header className="border-b bg-card sticky top-0 z-50 shadow-sm">
+        <div className="container mx-auto px-6 py-4 flex justify-between items-center">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg primary-gradient">
-              <span className="text-2xl">🏆</span>
+            <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center">
+              <span className="text-xl">🏆</span>
             </div>
             <div>
-              <h1 className="text-2xl font-bold primary-gradient bg-clip-text text-transparent">
-                Elite Sports Betting
-              </h1>
-              <p className="text-xs text-muted-foreground">World's #1 Betting Platform</p>
+              <h1 className="text-xl font-bold">Elite Sports Betting</h1>
+              <p className="text-xs text-muted-foreground">Live Odds & Markets</p>
             </div>
           </div>
-          <div className="flex gap-2">
-            <Link to="/admin">
-              <Button variant="outline" size="sm" className="hover:border-primary">
-                Admin Panel
-              </Button>
-            </Link>
-          </div>
+          <Link to="/admin">
+            <Button variant="ghost" size="sm">
+              Admin
+            </Button>
+          </Link>
         </div>
       </header>
 
+      {/* Filters */}
       <GameFilters
         selectedSport={selectedSport}
         selectedDate={selectedDate}
@@ -284,36 +282,43 @@ export default function Index() {
         isLoading={refreshing}
       />
 
-      <div className="flex gap-4 p-4">
-        <main className="flex-1">
-          <GamesGrid
-            games={games}
-            selectedLegs={selectedLegs}
-            onToggleLeg={toggleLeg}
-            isSelected={isSelected}
-          />
-        </main>
+      {/* Main Content */}
+      <div className="container mx-auto px-6 py-6">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6">
+          {/* Games Grid */}
+          <main>
+            <GamesGrid
+              games={games}
+              selectedLegs={selectedLegs}
+              onToggleLeg={toggleLeg}
+              isSelected={isSelected}
+            />
+          </main>
 
-        <aside className="w-80 space-y-4">
-          {user ? (
-            showBetHistory ? (
-              <BetHistory 
-                userId={user.id} 
-                onBack={() => setShowBetHistory(false)} 
-              />
-            ) : (
-              <UserProfile 
-                userId={user.id} 
-                onSignOut={handleSignOut}
-                onShowBetHistory={() => setShowBetHistory(true)}
-              />
-            )
-          ) : (
-            <AnonymousUserProfile onAuthSuccess={handleAuthSuccess} />
-          )}
-          <Betslip legs={selectedLegs} onClearBets={clearBets} onRemoveLeg={removeLeg} userId={user?.id} />
-          <ParlayCalc legs={selectedLegs} />
-        </aside>
+          {/* Sidebar */}
+          <aside className="space-y-4">
+            <div className="sticky top-24 space-y-4">
+              {user ? (
+                showBetHistory ? (
+                  <BetHistory 
+                    userId={user.id} 
+                    onBack={() => setShowBetHistory(false)} 
+                  />
+                ) : (
+                  <UserProfile 
+                    userId={user.id} 
+                    onSignOut={handleSignOut}
+                    onShowBetHistory={() => setShowBetHistory(true)}
+                  />
+                )
+              ) : (
+                <AnonymousUserProfile onAuthSuccess={handleAuthSuccess} />
+              )}
+              <Betslip legs={selectedLegs} onClearBets={clearBets} onRemoveLeg={removeLeg} userId={user?.id} />
+              <ParlayCalc legs={selectedLegs} />
+            </div>
+          </aside>
+        </div>
       </div>
     </div>
   );
