@@ -82,28 +82,40 @@ function GameCard({ game, selectedLegs, onToggleLeg, isSelected }: {
   isSelected: (outcomeId: string) => boolean;
 }) {
   const mainMarket = game.markets?.find(m => m.key === 'h2h') || game.markets?.[0];
+  const isLive = new Date(game.starts_at).getTime() < Date.now();
   
   return (
-    <Card className="hover:shadow-md transition-shadow">
+    <Card className="hover:shadow-elevated transition-all duration-300 shadow-card hover:scale-[1.02] animate-fade-in">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="text-lg">{getSportIcon(game.sport)}</span>
-            <Badge variant="outline" className="text-xs">
+            <span className="text-xl">{getSportIcon(game.sport)}</span>
+            <Badge variant="outline" className="text-xs font-semibold">
               {game.league}
             </Badge>
+            {isLive && (
+              <Badge className="bg-destructive text-destructive-foreground animate-pulse-glow text-xs">
+                <span className="flex items-center gap-1">
+                  <span className="relative flex h-1.5 w-1.5">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-white"></span>
+                  </span>
+                  LIVE
+                </span>
+              </Badge>
+            )}
           </div>
-          <div className="flex items-center gap-1 text-sm text-muted-foreground">
+          <div className="flex items-center gap-1 text-sm text-muted-foreground font-medium">
             <Clock size={14} />
             {formatGameTime(game.starts_at)}
           </div>
         </div>
         
-        <CardTitle className="text-lg leading-tight">
-          <div className="flex items-center justify-between">
-            <span className="flex-1">{game.home_team}</span>
-            <span className="mx-2 text-muted-foreground">vs</span>
-            <span className="flex-1 text-right">{game.away_team}</span>
+        <CardTitle className="text-lg leading-tight mt-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="flex-1 font-bold">{game.home_team}</span>
+            <span className="mx-2 text-muted-foreground font-normal">vs</span>
+            <span className="flex-1 text-right font-bold">{game.away_team}</span>
           </div>
         </CardTitle>
       </CardHeader>
@@ -111,7 +123,7 @@ function GameCard({ game, selectedLegs, onToggleLeg, isSelected }: {
       <CardContent className="pt-0">
         {mainMarket && mainMarket.outcomes && mainMarket.outcomes.length > 0 ? (
           <div className="space-y-3">
-            <div className="text-sm font-medium text-muted-foreground">
+            <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
               {mainMarket.label}
             </div>
             <div className="grid grid-cols-2 gap-2">
@@ -121,12 +133,16 @@ function GameCard({ game, selectedLegs, onToggleLeg, isSelected }: {
                   variant={isSelected(outcome.id) ? "default" : "outline"}
                   size="sm"
                   onClick={() => onToggleLeg(outcome, mainMarket, game)}
-                  className="justify-between h-auto py-2 px-3"
+                  className={`justify-between h-auto py-3 px-3 transition-all duration-200 ${
+                    isSelected(outcome.id) 
+                      ? 'shadow-glow scale-105' 
+                      : 'hover:scale-105 hover:border-primary'
+                  }`}
                 >
-                  <span className="text-xs font-medium truncate">
+                  <span className="text-xs font-semibold truncate">
                     {outcome.label}
                   </span>
-                  <span className="text-sm font-bold ml-2">
+                  <span className="text-base font-bold ml-2 tabular-nums">
                     {outcome.odd.toFixed(2)}
                   </span>
                 </Button>
@@ -134,15 +150,15 @@ function GameCard({ game, selectedLegs, onToggleLeg, isSelected }: {
             </div>
             
             {game.markets && game.markets.length > 1 && (
-              <div className="text-center">
-                <Button variant="ghost" size="sm" className="text-xs">
-                  +{game.markets.length - 1} more markets
+              <div className="text-center pt-1">
+                <Button variant="ghost" size="sm" className="text-xs font-medium hover:text-primary">
+                  +{game.markets.length - 1} more markets →
                 </Button>
               </div>
             )}
           </div>
         ) : (
-          <div className="text-center text-muted-foreground text-sm py-4">
+          <div className="text-center text-muted-foreground text-sm py-6 bg-muted/30 rounded-md">
             No betting markets available
           </div>
         )}
@@ -156,14 +172,19 @@ export default function GamesGrid({ games, selectedLegs, onToggleLeg, isSelected
   
   if (games.length === 0) {
     return (
-      <div className="container mx-auto px-4 py-12">
-        <div className="text-center">
-          <div className="text-6xl mb-4">🏟️</div>
-          <h3 className="text-xl font-semibold mb-2">No Games Available</h3>
-          <p className="text-muted-foreground mb-4">
-            There are no games matching your current filters. Try adjusting your sport or date selection.
+      <div className="container mx-auto px-4 py-16">
+        <div className="text-center max-w-md mx-auto">
+          <div className="text-7xl mb-6 animate-fade-in">🏟️</div>
+          <h3 className="text-2xl font-bold mb-3 animate-fade-in">No Games Available</h3>
+          <p className="text-muted-foreground mb-6 animate-fade-in">
+            There are no games matching your current filters. Try adjusting your sport or date selection, or check back soon for new events.
           </p>
-          <Button variant="outline" onClick={() => window.location.reload()}>
+          <Button 
+            variant="default" 
+            size="lg"
+            onClick={() => window.location.reload()}
+            className="shadow-glow animate-fade-in"
+          >
             Refresh Page
           </Button>
         </div>
@@ -172,44 +193,60 @@ export default function GamesGrid({ games, selectedLegs, onToggleLeg, isSelected
   }
   
   return (
-    <div className="container mx-auto px-4 py-6 space-y-8">
+    <div className="container mx-auto px-4 py-6 space-y-10">
       {today.length > 0 && (
-        <section>
-          <div className="flex items-center gap-2 mb-4">
-            <Trophy className="text-primary" size={20} />
-            <h2 className="text-xl font-bold">Today's Games</h2>
-            <Badge variant="secondary">{today.length}</Badge>
+        <section className="animate-fade-in">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="p-2 rounded-lg bg-primary/10">
+              <Trophy className="text-primary" size={24} />
+            </div>
+            <div>
+              <h2 className="text-2xl font-bold">Today's Games</h2>
+              <p className="text-sm text-muted-foreground">Live and upcoming matches</p>
+            </div>
+            <Badge variant="secondary" className="ml-auto text-sm px-3 py-1">
+              {today.length} {today.length === 1 ? 'game' : 'games'}
+            </Badge>
           </div>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {today.map((game) => (
-              <GameCard
-                key={game.id}
-                game={game}
-                selectedLegs={selectedLegs}
-                onToggleLeg={onToggleLeg}
-                isSelected={isSelected}
-              />
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {today.map((game, index) => (
+              <div key={game.id} style={{ animationDelay: `${index * 50}ms` }}>
+                <GameCard
+                  game={game}
+                  selectedLegs={selectedLegs}
+                  onToggleLeg={onToggleLeg}
+                  isSelected={isSelected}
+                />
+              </div>
             ))}
           </div>
         </section>
       )}
       
       {upcoming.length > 0 && (
-        <section>
-          <div className="flex items-center gap-2 mb-4">
-            <MapPin className="text-muted-foreground" size={20} />
-            <h2 className="text-xl font-bold">Upcoming Games</h2>
-            <Badge variant="outline">{upcoming.length}</Badge>
+        <section className="animate-fade-in" style={{ animationDelay: '200ms' }}>
+          <div className="flex items-center gap-3 mb-6">
+            <div className="p-2 rounded-lg bg-muted">
+              <MapPin className="text-muted-foreground" size={24} />
+            </div>
+            <div>
+              <h2 className="text-2xl font-bold">Upcoming Games</h2>
+              <p className="text-sm text-muted-foreground">Future scheduled matches</p>
+            </div>
+            <Badge variant="outline" className="ml-auto text-sm px-3 py-1">
+              {upcoming.length} {upcoming.length === 1 ? 'game' : 'games'}
+            </Badge>
           </div>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {upcoming.map((game) => (
-              <GameCard
-                key={game.id}
-                game={game}
-                selectedLegs={selectedLegs}
-                onToggleLeg={onToggleLeg}
-                isSelected={isSelected}
-              />
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {upcoming.map((game, index) => (
+              <div key={game.id} style={{ animationDelay: `${index * 50}ms` }}>
+                <GameCard
+                  game={game}
+                  selectedLegs={selectedLegs}
+                  onToggleLeg={onToggleLeg}
+                  isSelected={isSelected}
+                />
+              </div>
             ))}
           </div>
         </section>

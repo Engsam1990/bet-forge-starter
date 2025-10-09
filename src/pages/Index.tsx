@@ -237,24 +237,37 @@ export default function Index() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <div className="text-center">
-          <div className="text-lg mb-2">Loading games...</div>
-          <div className="text-sm text-muted-foreground">Fetching the latest odds and matches</div>
+      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-background via-background to-primary/5">
+        <div className="text-center animate-fade-in">
+          <div className="mb-6">
+            <div className="w-16 h-16 mx-auto rounded-full border-4 border-primary border-t-transparent animate-spin"></div>
+          </div>
+          <div className="text-2xl font-bold mb-2 primary-gradient bg-clip-text text-transparent">Loading games...</div>
+          <div className="text-muted-foreground">Fetching the latest odds and matches from multiple providers</div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b bg-card">
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
+      <header className="border-b bg-card/80 backdrop-blur-sm shadow-card sticky top-0 z-50">
         <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-          <h1 className="text-2xl font-bold">🏆 Live Sports Betting</h1>
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg primary-gradient">
+              <span className="text-2xl">🏆</span>
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold primary-gradient bg-clip-text text-transparent">
+                Elite Sports Betting
+              </h1>
+              <p className="text-xs text-muted-foreground">World's #1 Betting Platform</p>
+            </div>
+          </div>
           <div className="flex gap-2">
             <Link to="/admin">
-              <Button variant="outline" size="sm">
-                Admin
+              <Button variant="outline" size="sm" className="hover:border-primary">
+                Admin Panel
               </Button>
             </Link>
           </div>
