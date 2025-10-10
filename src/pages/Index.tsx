@@ -111,10 +111,13 @@ export default function Index() {
     setLoading(true);
     try {
       // Check if there are any recent games first
+      const threeHoursAgo = new Date();
+      threeHoursAgo.setHours(threeHoursAgo.getHours() - 3);
+      
       const { data: recentGames } = await supabase
         .from('games')
         .select('id')
-        .gte('starts_at', new Date().toISOString())
+        .gte('starts_at', threeHoursAgo.toISOString())
         .limit(1);
 
       // If no recent games, try to fetch from API
@@ -129,7 +132,10 @@ export default function Index() {
         }
       }
 
-      // Build query based on filters
+      // Build query based on filters - show games from 3 hours ago to future
+      const startTime = new Date();
+      startTime.setHours(startTime.getHours() - 3);
+      
       let query = supabase
         .from('games')
         .select(`
@@ -150,7 +156,7 @@ export default function Index() {
             )
           )
         `)
-        .gte('starts_at', new Date().toISOString())
+        .gte('starts_at', startTime.toISOString())
         .order('starts_at', { ascending: true });
 
       // Apply sport filter
@@ -170,7 +176,7 @@ export default function Index() {
           .lte('starts_at', endOfDay.toISOString());
       }
 
-      const { data: gamesData, error } = await query.limit(50);
+      const { data: gamesData, error } = await query.limit(100);
 
       if (error) throw error;
       setGames(gamesData || []);
