@@ -110,16 +110,19 @@ export default function Index() {
   const fetchGames = async () => {
     setLoading(true);
     try {
-      // Check if there are any upcoming games first
-      const { data: upcomingGames } = await supabase
+      // Check if there are any recent games (live or upcoming)
+      const threeHoursAgo = new Date();
+      threeHoursAgo.setHours(threeHoursAgo.getHours() - 3);
+      
+      const { data: recentGames } = await supabase
         .from('games')
         .select('id')
-        .gte('starts_at', new Date().toISOString())
+        .gte('starts_at', threeHoursAgo.toISOString())
         .limit(1);
 
-      // If no upcoming games, try to fetch from API
-      if (!upcomingGames || upcomingGames.length === 0) {
-        console.log('No upcoming games found, fetching fresh data...');
+      // If no recent games, try to fetch from API
+      if (!recentGames || recentGames.length === 0) {
+        console.log('No recent games found, fetching fresh data...');
         try {
           await supabase.functions.invoke('fetch-sports-data');
           // Wait a bit for the data to be processed
@@ -129,7 +132,10 @@ export default function Index() {
         }
       }
 
-      // Build query based on filters - show all upcoming games
+      // Build query based on filters - show live games (last 3 hours) and upcoming games
+      const startTime = new Date();
+      startTime.setHours(startTime.getHours() - 3);
+      
       let query = supabase
         .from('games')
         .select(`
@@ -150,7 +156,7 @@ export default function Index() {
             )
           )
         `)
-        .gte('starts_at', new Date().toISOString())
+        .gte('starts_at', startTime.toISOString())
         .order('starts_at', { ascending: true });
 
       // Apply sport filter
