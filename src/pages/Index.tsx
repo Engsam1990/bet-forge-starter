@@ -110,19 +110,16 @@ export default function Index() {
   const fetchGames = async () => {
     setLoading(true);
     try {
-      // Check if there are any recent games first
-      const threeHoursAgo = new Date();
-      threeHoursAgo.setHours(threeHoursAgo.getHours() - 3);
-      
-      const { data: recentGames } = await supabase
+      // Check if there are any upcoming games first
+      const { data: upcomingGames } = await supabase
         .from('games')
         .select('id')
-        .gte('starts_at', threeHoursAgo.toISOString())
+        .gte('starts_at', new Date().toISOString())
         .limit(1);
 
-      // If no recent games, try to fetch from API
-      if (!recentGames || recentGames.length === 0) {
-        console.log('No recent games found, fetching fresh data...');
+      // If no upcoming games, try to fetch from API
+      if (!upcomingGames || upcomingGames.length === 0) {
+        console.log('No upcoming games found, fetching fresh data...');
         try {
           await supabase.functions.invoke('fetch-sports-data');
           // Wait a bit for the data to be processed
@@ -132,10 +129,7 @@ export default function Index() {
         }
       }
 
-      // Build query based on filters - show games from 3 hours ago to future
-      const startTime = new Date();
-      startTime.setHours(startTime.getHours() - 3);
-      
+      // Build query based on filters - show all upcoming games
       let query = supabase
         .from('games')
         .select(`
@@ -156,7 +150,7 @@ export default function Index() {
             )
           )
         `)
-        .gte('starts_at', startTime.toISOString())
+        .gte('starts_at', new Date().toISOString())
         .order('starts_at', { ascending: true });
 
       // Apply sport filter
@@ -176,7 +170,7 @@ export default function Index() {
           .lte('starts_at', endOfDay.toISOString());
       }
 
-      const { data: gamesData, error } = await query.limit(100);
+      const { data: gamesData, error } = await query;
 
       if (error) throw error;
       setGames(gamesData || []);

@@ -82,10 +82,7 @@ function GameCard({ game, selectedLegs, onToggleLeg, isSelected }: {
   isSelected: (outcomeId: string) => boolean;
 }) {
   const mainMarket = game.markets?.find(m => m.key === 'h2h') || game.markets?.[0];
-  const gameTime = new Date(game.starts_at).getTime();
-  const now = Date.now();
-  const threeHoursAgo = now - (3 * 60 * 60 * 1000);
-  const isLive = gameTime < now && gameTime > threeHoursAgo;
+  const isLive = new Date(game.starts_at).getTime() < Date.now();
   
   return (
     <Card className="group hover:shadow-lg transition-all duration-200">
