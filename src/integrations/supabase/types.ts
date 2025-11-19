@@ -242,6 +242,7 @@ export type Database = {
     }
     Functions: {
       cleanup_expired_idempotency_keys: { Args: never; Returns: number }
+      cleanup_old_games: { Args: never; Returns: number }
       place_bet: {
         Args: { legs: Json; stake_param: number; user_id_param: string }
         Returns: Json

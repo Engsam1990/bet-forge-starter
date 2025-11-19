@@ -325,10 +325,13 @@ serve(async (req) => {
 
     console.log(`Fetched ${allGames.length} total games from all providers`);
 
-    // Process and store games in database (limit to 20 games total)
+    // Process and store games in database (process up to 100 games per fetch)
     let processedCount = 0;
+    const gamesToProcess = allGames.slice(0, 100);
     
-    for (const game of allGames.slice(0, 20)) {
+    console.log(`Processing ${gamesToProcess.length} games...`);
+    
+    for (const game of gamesToProcess) {
       try {
         // Check if game already exists
         const { data: existingGame } = await supabase
