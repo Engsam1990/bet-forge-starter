@@ -6,6 +6,7 @@ import { Clock, RefreshCw } from "lucide-react";
 import { format, isToday, isTomorrow, parseISO } from "date-fns";
 import GameStatusBadge from './GameStatusBadge';
 import CountdownTimer from './CountdownTimer';
+import MultiMarketCard from './MultiMarketCard';
 
 interface Game {
   id: string;
@@ -85,7 +86,6 @@ function GameCard({ game, selectedLegs, onToggleLeg, isSelected }: {
   onToggleLeg: (outcome: Outcome, market: Market, game: Game) => void;
   isSelected: (outcomeId: string) => boolean;
 }) {
-  const mainMarket = game.markets?.find(m => m.key === 'h2h') || game.markets?.[0];
   
   return (
     <Card className="group hover:shadow-lg transition-all duration-200 border-border/50">
@@ -119,37 +119,12 @@ function GameCard({ game, selectedLegs, onToggleLeg, isSelected }: {
       </CardHeader>
       
       <CardContent className="pt-0">
-        {mainMarket && mainMarket.outcomes && mainMarket.outcomes.length > 0 ? (
-          <div>
-            <div className="text-xs text-muted-foreground mb-2 font-medium">
-              {mainMarket.label}
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              {mainMarket.outcomes.map((outcome) => {
-                const selected = isSelected(outcome.id);
-                
-                return (
-                  <Button
-                    key={outcome.id}
-                    variant={selected ? "default" : "outline"}
-                    size="sm"
-                    className={`
-                      flex flex-col items-center justify-center h-auto py-2.5 transition-all
-                      ${selected ? 'ring-2 ring-primary ring-offset-2' : 'hover:bg-accent'}
-                    `}
-                    onClick={() => onToggleLeg(outcome, mainMarket, game)}
-                  >
-                    <span className="text-xs font-medium mb-0.5 truncate max-w-full">
-                      {outcome.label}
-                    </span>
-                    <span className="text-sm font-bold">
-                      @{outcome.odd.toFixed(2)}
-                    </span>
-                  </Button>
-                );
-              })}
-            </div>
-          </div>
+        {game.markets && game.markets.length > 0 ? (
+          <MultiMarketCard 
+            game={game}
+            onToggleLeg={onToggleLeg}
+            isSelected={isSelected}
+          />
         ) : (
           <div className="text-center py-4 text-muted-foreground text-sm">
             No odds available
