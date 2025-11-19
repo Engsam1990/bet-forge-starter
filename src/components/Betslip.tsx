@@ -2,10 +2,12 @@ import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { X, Trash2 } from "lucide-react";
+import { X, Trash2, AlertCircle, DollarSign } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
@@ -26,9 +28,12 @@ interface BetslipProps {
 
 export default function Betslip({ legs, onClearBets, onRemoveLeg, userId }: BetslipProps) {
   const [stake, setStake] = useState<string>('');
+  const [betType, setBetType] = useState<'single' | 'parlay' | 'system'>('parlay');
   const [loading, setLoading] = useState(false);
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const { toast } = useToast();
+  
+  const quickStakes = [10, 25, 50, 100];
 
   const combinedOdds = legs.reduce((acc, leg) => acc * leg.odd, 1);
   const stakeNumber = parseFloat(stake) || 0;
@@ -127,149 +132,208 @@ export default function Betslip({ legs, onClearBets, onRemoveLeg, userId }: Bets
     onRemoveLeg(outcomeId);
     toast({
       title: "Selection Removed",
-      description: "Selection has been removed from your betslip.",
+      description: "The selection has been removed from your betslip.",
     });
   };
 
   return (
-    <Card className="w-80">
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-base font-semibold">Betslip</CardTitle>
-        {legs.length > 0 && (
-          <Badge variant="secondary" className="text-xs">
-            {legs.length} selection{legs.length === 1 ? '' : 's'}
-          </Badge>
-        )}
+    <Card className="sticky top-4">
+      <CardHeader>
+        <div className="flex items-center justify-between">
+          <CardTitle className="text-xl">Betslip</CardTitle>
+          {legs.length > 0 && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onClearBets}
+              className="text-muted-foreground hover:text-foreground"
+            >
+              <Trash2 className="h-4 w-4 mr-1" />
+              Clear All
+            </Button>
+          )}
+        </div>
       </CardHeader>
+
       <CardContent className="space-y-4">
         {legs.length === 0 ? (
-          <div className="text-center py-8">
-            <div className="text-muted-foreground mb-2">Your betslip is empty</div>
-            <div className="text-sm text-muted-foreground">Click on odds to add selections</div>
+          <div className="text-center py-12 text-muted-foreground space-y-2">
+            <AlertCircle className="h-12 w-12 mx-auto opacity-50" />
+            <p className="font-medium">Your betslip is empty</p>
+            <p className="text-sm">Click on odds to add selections</p>
           </div>
         ) : (
           <>
-            <div className="space-y-2 max-h-64 overflow-y-auto">
-              {legs.map((leg, index) => (
-                <div key={`${leg.outcomeId}-${index}`} className="group p-3 bg-muted rounded-lg hover:bg-muted/80 transition-colors">
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1 min-w-0">
-                      <div className="text-sm font-medium truncate">{leg.label}</div>
-                      <div className="text-xs text-muted-foreground truncate">{leg.marketLabel}</div>
-                      <div className="text-xs text-muted-foreground truncate">{leg.gameInfo}</div>
+            {/* Bet Type Selection */}
+            {legs.length > 1 && (
+              <Tabs value={betType} onValueChange={(v) => setBetType(v as any)} className="w-full">
+                <TabsList className="grid w-full grid-cols-3">
+                  <TabsTrigger value="single" disabled>Single</TabsTrigger>
+                  <TabsTrigger value="parlay">Parlay</TabsTrigger>
+                  <TabsTrigger value="system" disabled>System</TabsTrigger>
+                </TabsList>
+              </Tabs>
+            )}
+
+            {/* Bet Legs */}
+            <div className="space-y-3 max-h-[300px] overflow-y-auto pr-2">
+              {legs.map((leg) => (
+                <div
+                  key={leg.outcomeId}
+                  className="bg-muted/50 p-3 rounded-lg relative group hover:bg-muted transition-colors"
+                >
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleRemoveLeg(leg.outcomeId)}
+                    className="absolute top-2 right-2 h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+
+                  <div className="pr-6 space-y-2">
+                    <div className="text-xs text-muted-foreground font-medium">
+                      {leg.gameInfo}
                     </div>
-                    <div className="flex items-center gap-2 ml-2">
-                      <div className="text-sm font-bold text-primary">@{leg.odd.toFixed(2)}</div>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="opacity-0 group-hover:opacity-100 transition-opacity h-6 w-6 p-0"
-                        onClick={() => handleRemoveLeg(leg.outcomeId)}
-                      >
-                        <X className="h-3 w-3" />
-                      </Button>
+                    <div className="flex items-center justify-between">
+                      <div className="flex flex-col">
+                        <span className="text-xs text-muted-foreground">{leg.marketLabel}</span>
+                        <span className="text-sm font-semibold">{leg.label}</span>
+                      </div>
+                      <Badge className="font-bold">@{leg.odd.toFixed(2)}</Badge>
                     </div>
                   </div>
                 </div>
               ))}
             </div>
 
+            {/* Bet Summary */}
             <Separator />
-
-            <div className="space-y-2">
+            
+            <div className="space-y-3">
               <div className="flex justify-between text-sm">
-                <span>Total selections:</span>
+                <span className="text-muted-foreground">Total Selections:</span>
                 <span className="font-medium">{legs.length}</span>
               </div>
               
               <div className="flex justify-between text-sm">
-                <span>Combined odds:</span>
-                <span className="font-medium">{combinedOdds.toFixed(3)}</span>
+                <span className="text-muted-foreground">Combined Odds:</span>
+                <Badge variant="outline" className="font-bold text-primary">
+                  @{combinedOdds.toFixed(2)}
+                </Badge>
               </div>
-            </div>
 
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Stake Amount ($)</label>
-              <Input
-                type="number"
-                placeholder="0.00"
-                value={stake}
-                onChange={(e) => setStake(e.target.value)}
-                min="0"
-                step="0.01"
-                className="text-right"
-              />
-            </div>
+              <div className="space-y-2">
+                <Label htmlFor="stake" className="text-base">Stake Amount</Label>
+                
+                {/* Quick Stake Buttons */}
+                <div className="grid grid-cols-4 gap-2">
+                  {quickStakes.map((amount) => (
+                    <Button
+                      key={amount}
+                      variant={stake === amount.toString() ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setStake(amount.toString())}
+                      className="text-xs"
+                    >
+                      ${amount}
+                    </Button>
+                  ))}
+                </div>
 
-            {stakeNumber > 0 && (
-              <div className="p-3 bg-primary/5 border border-primary/20 rounded-lg">
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-muted-foreground">Potential payout:</span>
-                  <span className="text-lg font-bold text-primary">
-                    ${potentialPayout.toFixed(2)}
-                  </span>
-                </div>
-                <div className="text-xs text-muted-foreground mt-1">
-                  Potential profit: ${(potentialPayout - stakeNumber).toFixed(2)}
-                </div>
+                <Input
+                  id="stake"
+                  type="number"
+                  placeholder="Enter custom amount"
+                  value={stake}
+                  onChange={(e) => setStake(e.target.value)}
+                  min="0"
+                  step="0.01"
+                  className="text-base"
+                />
               </div>
-            )}
 
-            <div className="space-y-2">
+              {stake && parseFloat(stake) > 0 && (
+                <div className="bg-success/10 border border-success/20 p-4 rounded-lg space-y-2">
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-muted-foreground">Stake:</span>
+                    <span className="font-medium">${parseFloat(stake).toFixed(2)}</span>
+                  </div>
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-muted-foreground">Potential Profit:</span>
+                    <span className="font-semibold text-success">
+                      +${(potentialPayout - parseFloat(stake)).toFixed(2)}
+                    </span>
+                  </div>
+                  <Separator className="my-2" />
+                  <div className="flex justify-between items-center">
+                    <span className="text-base font-medium">Total Payout:</span>
+                    <span className="text-2xl font-bold text-success flex items-center gap-1">
+                      <DollarSign className="h-5 w-5" />
+                      {potentialPayout.toFixed(2)}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {/* Place Bet Button */}
               <Dialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
                 <DialogTrigger asChild>
                   <Button 
-                    className="w-full"
-                    disabled={loading || legs.length === 0 || stakeNumber <= 0}
+                    className="w-full" 
+                    size="lg"
+                    disabled={!stake || stakeNumber <= 0 || loading}
                   >
-                    {loading ? "Placing Bet..." : `Place Bet - $${stakeNumber.toFixed(2)}`}
+                    {loading ? 'Placing Bet...' : 'Place Bet'}
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="sm:max-w-md">
+                <DialogContent>
                   <DialogHeader>
                     <DialogTitle>Confirm Your Bet</DialogTitle>
                     <DialogDescription>
-                      Please review your bet details before placing.
+                      Review your bet details before confirming.
                     </DialogDescription>
                   </DialogHeader>
-                  <div className="space-y-3">
-                    <div className="text-sm">
-                      <div className="font-medium">Selections: {legs.length}</div>
-                      <div>Stake: ${stakeNumber.toFixed(2)}</div>
-                      <div>Combined Odds: {combinedOdds.toFixed(3)}</div>
-                      <div className="font-medium text-primary">Potential Payout: ${potentialPayout.toFixed(2)}</div>
+                  
+                  <div className="space-y-4 py-4">
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">Selections:</span>
+                      <span className="font-medium">{legs.length} legs</span>
                     </div>
-                    <div className="text-xs text-muted-foreground">
-                      By placing this bet, you agree that all selections must win for the bet to pay out.
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">Combined Odds:</span>
+                      <span className="font-bold">@{combinedOdds.toFixed(2)}</span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">Stake:</span>
+                      <span className="font-bold">${stakeNumber.toFixed(2)}</span>
+                    </div>
+                    <Separator />
+                    <div className="flex justify-between">
+                      <span className="font-semibold">Potential Payout:</span>
+                      <span className="text-xl font-bold text-primary">
+                        ${potentialPayout.toFixed(2)}
+                      </span>
                     </div>
                   </div>
-                  <DialogFooter className="flex-col sm:flex-row gap-2">
-                    <Button variant="outline" onClick={() => setShowConfirmDialog(false)} className="w-full sm:w-auto">
+
+                  <DialogFooter>
+                    <Button variant="outline" onClick={() => setShowConfirmDialog(false)}>
                       Cancel
                     </Button>
-                    <Button onClick={placeBet} disabled={loading} className="w-full sm:w-auto">
-                      {loading ? "Placing..." : "Confirm Bet"}
+                    <Button onClick={placeBet} disabled={loading}>
+                      {loading ? 'Processing...' : 'Confirm Bet'}
                     </Button>
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
-              
-              <Button 
-                variant="outline" 
-                onClick={onClearBets} 
-                className="w-full"
-                disabled={loading}
-              >
-                <Trash2 className="h-4 w-4 mr-2" />
-                Clear All
-              </Button>
-            </div>
 
-            {legs.length > 1 && (
-              <div className="text-xs text-muted-foreground p-2 bg-muted/50 rounded">
-                <strong>Parlay Bet:</strong> All selections must win for the bet to pay out. Higher risk, higher reward.
-              </div>
-            )}
+              {legs.length > 1 && (
+                <p className="text-xs text-muted-foreground text-center">
+                  💡 You've selected a {legs.length}-leg parlay bet. All selections must win.
+                </p>
+              )}
+            </div>
           </>
         )}
       </CardContent>
