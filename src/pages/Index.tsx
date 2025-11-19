@@ -293,12 +293,14 @@ export default function Index() {
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6">
           {/* Games Grid */}
           <main>
-            <GamesGrid
-              games={games}
-              selectedLegs={selectedLegs}
-              onToggleLeg={toggleLeg}
-              isSelected={isSelected}
-            />
+          <GamesGrid
+            games={games}
+            selectedLegs={selectedLegs}
+            onToggleLeg={toggleLeg}
+            isSelected={isSelected}
+            onRefresh={handleRefreshData}
+            isRefreshing={refreshing}
+          />
           </main>
 
           {/* Sidebar */}
