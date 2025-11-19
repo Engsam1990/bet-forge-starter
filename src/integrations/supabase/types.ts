@@ -212,6 +212,27 @@ export type Database = {
           },
         ]
       }
+      user_roles: {
+        Row: {
+          created_at: string | null
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       users: {
         Row: {
           balance: number
@@ -238,11 +259,40 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      bet_analytics: {
+        Row: {
+          date: string | null
+          lost_bets: number | null
+          net_profit: number | null
+          pending_bets: number | null
+          total_bets: number | null
+          total_payout: number | null
+          total_stake: number | null
+          won_bets: number | null
+        }
+        Relationships: []
+      }
+      popular_markets: {
+        Row: {
+          avg_odds: number | null
+          bet_count: number | null
+          market_key: string | null
+          market_label: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       cleanup_expired_idempotency_keys: { Args: never; Returns: number }
       cleanup_old_games: { Args: never; Returns: number }
+      get_user_stats: { Args: { user_id_param: string }; Returns: Json }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       place_bet: {
         Args: { legs: Json; stake_param: number; user_id_param: string }
         Returns: Json
@@ -270,7 +320,7 @@ export type Database = {
       }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "moderator" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -397,6 +447,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "moderator", "user"],
+    },
   },
 } as const
