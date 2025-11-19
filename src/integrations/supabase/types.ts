@@ -241,10 +241,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      cleanup_expired_idempotency_keys: {
-        Args: Record<PropertyKey, never>
-        Returns: number
-      }
+      cleanup_expired_idempotency_keys: { Args: never; Returns: number }
       place_bet: {
         Args: { legs: Json; stake_param: number; user_id_param: string }
         Returns: Json
