@@ -106,8 +106,9 @@ async function fetchFromOddsAPI(): Promise<NormalizedGame[]> {
   if (!oddsApiKey) return [];
   
   try {
+    // Include multiple market types: h2h (moneyline), spreads, totals
     const response = await fetch(
-      `https://api.the-odds-api.com/v4/sports/upcoming/odds?apiKey=${oddsApiKey}&regions=us&markets=h2h&oddsFormat=decimal&bookmakers=draftkings`,
+      `https://api.the-odds-api.com/v4/sports/upcoming/odds?apiKey=${oddsApiKey}&regions=us&markets=h2h,spreads,totals&oddsFormat=decimal&bookmakers=draftkings`,
       { headers: { 'Accept': 'application/json' } }
     );
     
@@ -124,7 +125,9 @@ async function fetchFromOddsAPI(): Promise<NormalizedGame[]> {
       provider: 'odds-api',
       markets: game.bookmakers[0]?.markets.map(market => ({
         key: market.key,
-        label: market.key === 'h2h' ? 'Head to Head' : market.key,
+        label: market.key === 'h2h' ? 'Moneyline' : 
+               market.key === 'spreads' ? 'Point Spread' :
+               market.key === 'totals' ? 'Over/Under' : market.key,
         outcomes: market.outcomes
       })) || []
     }));
