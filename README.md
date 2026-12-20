@@ -44,10 +44,16 @@ npm run lint      # run ESLint
 
 ## Supabase configuration
 
-The browser Supabase client is configured in
-`src/integrations/supabase/client.ts`. The `.env.example` file documents the
-expected keys for local development. Only use the Supabase publishable/anon key
-in a Vite client; never place a service-role key in frontend code.
+Copy `.env.example` to `.env` and set:
+
+- `VITE_SUPABASE_PROJECT_ID`
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
+
+The browser client in `src/integrations/supabase/client.ts` reads the URL and
+publishable key from Vite environment variables. Only use the Supabase
+publishable/anon key in a Vite client; never place a service-role key in
+frontend code.
 
 ## Project structure
 
