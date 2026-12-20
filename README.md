@@ -4,6 +4,14 @@ A React + TypeScript starter for a sports-betting odds dashboard. It includes a
 multi-market betslip, parlay calculator, live game states, Supabase-backed auth,
 and admin views for user management and settlement.
 
+![Bet Forge dashboard](docs/preview.png)
+
+## Demo mode
+
+When Supabase has no upcoming games, the dashboard loads clearly labeled sample
+fixtures across the Premier League, NBA, NFL, and Champions League. Live games
+replace the demo set automatically as soon as the `games` table returns data.
+
 ## Features
 
 - Multi-market odds cards with live indicators and countdown timers

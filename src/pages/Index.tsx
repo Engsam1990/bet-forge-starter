@@ -13,6 +13,7 @@ import AnonymousUserProfile from "../components/AnonymousUserProfile";
 import OddsDisplay from "../components/OddsDisplay";
 import GameFilters from "../components/GameFilters";
 import GamesGrid from "../components/GamesGrid";
+import { getDemoGames } from "@/data/demoGames";
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
 
@@ -49,6 +50,7 @@ interface Game {
 
 export default function Index() {
   const [games, setGames] = useState<Game[]>([]);
+  const [usingDemoData, setUsingDemoData] = useState(false);
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [selectedLegs, setSelectedLegs] = useState<BetLeg[]>([]);
@@ -179,9 +181,18 @@ export default function Index() {
       const { data: gamesData, error } = await query;
 
       if (error) throw error;
-      setGames(gamesData || []);
+
+      if (gamesData && gamesData.length > 0) {
+        setGames(gamesData as Game[]);
+        setUsingDemoData(false);
+      } else {
+        setGames(getDemoGames(selectedSport, selectedDate) as Game[]);
+        setUsingDemoData(true);
+      }
     } catch (error) {
       console.error('Error fetching games:', error);
+      setGames(getDemoGames(selectedSport, selectedDate) as Game[]);
+      setUsingDemoData(true);
     } finally {
       setLoading(false);
     }
@@ -293,6 +304,15 @@ export default function Index() {
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6">
           {/* Games Grid */}
           <main>
+          {usingDemoData && (
+            <div className="mb-4 flex items-start gap-3 rounded-lg border bg-muted/40 px-4 py-3 text-sm">
+              <Badge variant="secondary" className="mt-0.5">Demo data</Badge>
+              <p className="text-muted-foreground">
+                Showing sample matches while live sports data is unavailable. Connect the
+                sports-data function and seed Supabase to replace them.
+              </p>
+            </div>
+          )}
           <GamesGrid
             games={games}
             selectedLegs={selectedLegs}
