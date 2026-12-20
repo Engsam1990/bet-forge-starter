@@ -1,73 +1,68 @@
-# Welcome to your Lovable project
+# Bet Forge Starter
 
-## Project info
+A React + TypeScript starter for a sports-betting odds dashboard. It includes a
+multi-market betslip, parlay calculator, live game states, Supabase-backed auth,
+and admin views for user management and settlement.
 
-**URL**: https://lovable.dev/projects/c320c847-d389-4a4a-a0fc-466a67c7c090
+## Features
 
-## How can I edit this code?
+- Multi-market odds cards with live indicators and countdown timers
+- Betslip, single and multi-leg selections, and parlay calculator
+- Bet history, user profiles, and password-strength feedback
+- Game filters, status badges, and skeleton loading states
+- Admin analytics, user management, and settlement workflow screens
+- Responsive UI built with shadcn/ui and Tailwind CSS
 
-There are several ways of editing your application.
+## Stack
 
-**Use Lovable**
+- React 18, TypeScript, Vite
+- Tailwind CSS, shadcn/ui, Radix UI
+- TanStack Query, React Router
+- Supabase
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/c320c847-d389-4a4a-a0fc-466a67c7c090) and start prompting.
+## Getting started
 
-Changes made via Lovable will be committed automatically to this repo.
+Requires Node.js 18+ and npm.
 
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+```bash
+git clone https://github.com/Engsam1990/bet-forge-starter.git
+cd bet-forge-starter
+npm install
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Open the URL printed by Vite (normally `http://localhost:5173`).
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Available scripts
 
-**Use GitHub Codespaces**
+```bash
+npm run dev       # start the Vite development server
+npm run build     # create a production build
+npm run preview   # preview the production build
+npm run lint      # run ESLint
+```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## Supabase configuration
 
-## What technologies are used for this project?
+The browser Supabase client is configured in
+`src/integrations/supabase/client.ts`. The `.env.example` file documents the
+expected keys for local development. Only use the Supabase publishable/anon key
+in a Vite client; never place a service-role key in frontend code.
 
-This project is built with:
+## Project structure
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+```text
+src/
+  components/          betslip, odds, filters, history, profiles, admin views
+  components/ui/       shadcn/ui primitives
+  hooks/               shared React hooks
+  integrations/        Supabase client and generated types
+  pages/               dashboard and admin routes
+  lib/                 utilities
+```
 
-## How can I deploy this project?
+## Notes
 
-Simply open [Lovable](https://lovable.dev/projects/c320c847-d389-4a4a-a0fc-466a67c7c090) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+This repository is a frontend starter. Real-money betting requires a licensed
+odds/data provider, server-side validation, responsible-gambling controls, and
+jurisdiction-specific compliance.
